@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flappy Bird – Žebříček</title>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --bg2:#0e1730;
+      --card:rgba(255,255,255,.06);
+      --border:rgba(255,255,255,.12);
+      --text:#e9f0ff;
+      --muted:rgba(233,240,255,.72);
+      --accent:#00ffd5;
+      --accent2:#1e6cff;
+      --shadow: 0 12px 40px rgba(0,0,0,.35);
+      --danger:#ff4d6d;
+      --ok:#44ff9a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 20% 0%, rgba(0,255,213,.14), transparent 55%),
+        radial-gradient(900px 500px at 90% 10%, rgba(30,108,255,.18), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+    }
+    .container{max-width:1100px;margin:0 auto;padding:0 18px}
+
+    /* topbar */
+    .topbar{
+      position:sticky;top:0;z-index:20;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.70);
+      border-bottom:1px solid var(--border);
+    }
+    .topbar__inner{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand__logo{
+      width:42px;height:42px;border-radius:14px;
+      display:grid;place-items:center;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size:18px;
+    }
+    .brand__title{font-weight:900;letter-spacing:.02em}
+    .brand__sub{font-size:12px;color:var(--muted)}
+    .nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+    .nav a{color:var(--text);text-decoration:none;font-weight:800;opacity:.9}
+    .nav a:hover{opacity:1}
+
+    /* buttons */
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      gap:10px;
+      padding:11px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.18);
+      background: linear-gradient(135deg, rgba(0,255,213,.22), rgba(30,108,255,.18));
+      color:var(--text);
+      font-weight:900;
+      cursor:pointer;
+      box-shadow: var(--shadow);
+      text-decoration:none;
+      user-select:none;
+    }
+    .btn--ghost{background: rgba(255,255,255,.06);box-shadow:none}
+    .btn:active{transform: translateY(1px)}
+    .pill{
+      padding:8px 10px;border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color:rgba(233,240,255,.86);
+      font-weight:900;
+      font-size:12px;
+      display:inline-flex;gap:8px;align-items:center;
+    }
+
+    /* sections/cards */
+    .hero{padding:32px 0 8px}
+    .hero__grid{display:grid;grid-template-columns: 1.2fr .8fr;gap:16px;align-items:stretch}
+    h1{margin:0 0 10px 0;font-size:42px}
+    h2{margin:0;font-size:28px}
+    .lead{color:var(--muted);line-height:1.6;margin:0 0 16px}
+    .muted{color:var(--muted)}
+    .section{padding:32px 0}
+    .section--alt{background: rgba(255,255,255,.03); border-top:1px solid rgba(255,255,255,.05); border-bottom:1px solid rgba(255,255,255,.05)}
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{
+      border:1px solid var(--border);
+      background: var(--card);
+      border-radius:18px;
+      padding:16px;
+      box-shadow: var(--shadow);
+    }
+    .glass{
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+    }
+    .card h3{margin:0 0 8px 0}
+    .card p{margin:0;color:var(--muted);line-height:1.6}
+
+    /* stats */
+    .stats{display:grid;gap:10px;margin:10px 0}
+    .stat{
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      padding:12px;
+      background: rgba(0,0,0,.16);
+    }
+    .stat__label{font-size:12px;color:var(--muted);font-weight:900}
+    .stat__value{font-size:18px;font-weight:900;margin-top:4px}
+
+    /* form */
+    .form{display:flex;flex-direction:column;gap:10px}
+    .field{display:flex;flex-direction:column;gap:6px;font-weight:900;font-size:12px;color:rgba(233,240,255,.78)}
+    .field input,.field select{
+      padding:11px 12px;border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color:var(--text);font-weight:900;outline:none;
+    }
+    .field input:focus,.field select:focus{border-color: rgba(0,255,213,.45)}
+    .note{
+      margin-top:12px;padding:10px 12px;border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color:rgba(233,240,255,.86);
+    }
+    code{
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.10);
+      padding:2px 6px;border-radius:10px;
+      color:rgba(233,240,255,.92);
+    }
+
+    /* leaderboard */
+    .section__header--row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .filters{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+    .table-wrap{overflow:auto;border-radius:14px;margin-top:10px;border:1px solid rgba(255,255,255,.08)}
+    table{width:100%;border-collapse:collapse;min-width:720px}
+    th,td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+    th{font-size:12px;color:rgba(233,240,255,.72);text-transform:uppercase;letter-spacing:.08em}
+    tbody tr:hover{background: rgba(255,255,255,.04)}
+    .msg{margin-top:8px}
+    .msg--ok{color:rgba(68,255,154,.95);font-weight:900}
+    .msg--bad{color:rgba(255,77,109,.95);font-weight:900}
+
+    /* footer */
+    .footer{padding:22px 0}
+    .footer__inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+    @media (max-width: 980px){
+      .hero__grid{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:1fr}
+      h1{font-size:36px}
+    }
+  </style>
+</head>
+
+<body>
+<header class="topbar">
+  <div class="container topbar__inner">
+    <div class="brand">
+      <div class="brand__logo">🐦</div>
+      <div>
+        <div class="brand__title">Flappy Bird</div>
+        <div class="brand__sub">Žebříček + zapisování skóre (připraveno na DB)</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="#o-hre">O hře</a>
+      <a href="#ovladani">Ovládání</a>
+      <a href="#zebricek">Žebříček</a>
+      <a class="btn btn--ghost" href="#zapis">Zapsat skóre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div>
+        <h1>Flappy Bird</h1>
+        <p class="lead">
+          Webová stránka k maturitnímu projektu. Zobrazuje žebříček nejlepších hráčů
+          a umožňuje zapsat skóre (po propojení s databází přes backend API).
+        </p>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <a class="btn" href="#zebricek">Zobrazit žebříček</a>
+          <a class="btn btn--ghost" href="#zapis">Zapsat skóre</a>
+          <span class="pill">⚡ obtížnosti</span>
+          <span class="pill">🗄️ DB</span>
+          <span class="pill">🌐 web</span>
+        </div>
+
+        <div class="note">
+          <b>Backend API:</b> <code>GET /api/scores</code> a <code>POST /api/scores</code>.
+          Až spustíš server (<code>python server/app.py</code>), stránka se sama napojí.
+        </div>
+      </div>
+
+      <div class="card glass">
+        <h3>Stav systému</h3>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__label">Server</div>
+            <div id="serverStatus" class="stat__value">Neznámý</div>
+          </div>
+          <div class="stat">
+            <div class="stat__label">Počet načtených záznamů</div>
+            <div id="totalScores" class="stat__value">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat__label">Nejvyšší skóre (aktuální filtr)</div>
+            <div id="maxScore" class="stat__value">—</div>
+          </div>
+        </div>
+        <p class="muted">Tip: kdyby server neběžel, uvidíš chybu a stránka zůstane funkční.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFO -->
+  <section id="o-hre" class="section">
+    <div class="container">
+      <h2>O hře</h2>
+      <p class="muted">Krátce, jasně, maturitně.</p>
+
+      <div class="grid-3" style="margin-top:12px">
+        <div class="card">
+          <h3>Cíl</h3>
+          <p>Proleť mezi překážkami. Za každou překonanou překážku získáš bod.</p>
+        </div>
+        <div class="card">
+          <h3>Obtížnosti</h3>
+          <p>Easy/Normal/Hard/Insane – liší se rychlostí a velikostí mezer.</p>
+        </div>
+        <div class="card">
+          <h3>DB & Web</h3>
+          <p>Hra posílá skóre na backend. Web čte data z databáze a zobrazuje žebříček.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section id="ovladani" class="section section--alt">
+    <div class="container">
+      <h2>Ovládání</h2>
+      <p class="muted">Co zmáčknout.</p>
+
+      <div class="grid-2" style="margin-top:12px">
+        <div class="card">
+          <h3>Klávesy</h3>
+          <p class="muted">
+            Space/klik = skok • Enter = start/potvrzení • Esc = zpět • R = refresh žebříčku
+          </p>
+        </div>
+        <div class="card">
+          <h3>Jak se ukládá skóre</h3>
+          <p class="muted">
+            Web odesílá JSON na <code>POST /api/scores</code>.
+            Backend uloží do DB a web pak načte <code>GET /api/scores</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="zebricek" class="section">
+    <div class="container">
+      <div class="section__header--row">
+        <div>
+          <h2>Žebříček</h2>
+          <p class="muted">Načítá se z databáze přes API. (Filtr obtížnosti + limit)</p>
+        </div>
+
+        <div class="filters">
+          <label class="field">
+            <span>Obtížnost</span>
+            <select id="diff">
+              <option value="easy">Easy</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Hard</option>
+              <option value="insane">Insane</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Limit</span>
+            <select id="limit">
+              <option value="10" selected>Top 10</option>
+              <option value="25">Top 25</option>
+              <option value="50">Top 50</option>
+            </select>
+          </label>
+
+          <button class="btn btn--ghost" id="reload">↻ Načíst</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div id="note" class="muted">Klikni na “Načíst”.</div>
+
+        <div class="table-wrap">
+          <table aria-label="Leaderboard">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Jméno</th>
+                <th>Skóre</th>
+                <th>Obtížnost</th>
+                <th>Datum</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBMIT -->
+  <section id="zapis" class="section section--alt">
+    <div class="container">
+      <h2>Zapsat skóre</h2>
+      <p class="muted">Formulář připravený na DB. Jakmile poběží backend, začne to fungovat.</p>
+
+      <div class="grid-2" style="margin-top:12px">
+        <div class="card">
+          <h3>Odeslat výsledek</h3>
+
+          <form id="form" class="form">
+            <label class="field">
+              <span>Jméno hráče</span>
+              <input id="name" maxlength="20" placeholder="Např. Ondra" required />
+            </label>
+
+            <label class="field">
+              <span>Obtížnost</span>
+              <select id="fdiff">
+                <option value="easy">Easy</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hard">Hard</option>
+                <option value="insane">Insane</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Skóre</span>
+              <input id="score" type="number" min="0" max="999999" placeholder="0" required />
+            </label>
+
+            <button class="btn" type="submit">Odeslat</button>
+            <div id="formMsg" class="msg muted"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Endpointy (pro propojení)</h3>
+          <p class="muted">Tahle stránka počítá s těmito URL:</p>
+          <ul class="muted" style="line-height:1.9;margin:8px 0 0 18px">
+            <li><code>GET /api/health</code> – stav serveru</li>
+            <li><code>GET /api/scores?difficulty=normal&amp;limit=10</code> – žebříček</li>
+            <li><code>POST /api/scores</code> – uložení skóre</li>
+          </ul>
+          <div class="note">
+            Když budeš mít školní DB, upraví se jen backend. Web zůstane stejný.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="muted">© Flappy Bird – maturitní projekt</div>
+      <div class="muted">Frontend: HTML/CSS/JS • Backend: Flask • DB: školní/SQLite</div>
+    </div>
+  </footer>
+</main>
+
+<script>
+  // pokud backend běží, bude to fungovat. Když ne, ukáže to chybu.
+  const API_BASE = "http://127.0.0.1:5000";
+
+  const $ = (id) => document.getElementById(id);
+
+  function escapeHtml(s){
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  async function apiHealth(){
+    try{
+      const r = await fetch(API_BASE + "/api/health", {cache:"no-store"});
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      return !!j.ok;
+    }catch{
+      return false;
+    }
+  }
+
+  function setServerStatus(ok){
+    $("serverStatus").textContent = ok ? "Dostupný ✅" : "Nedostupný ❌";
+  }
+
+  async function loadScores(){
+    const diff = $("diff").value;
+    const limit = $("limit").value;
+
+    $("note").textContent = "Načítám…";
+    $("tbody").innerHTML = "";
+
+    try{
+      const r = await fetch(`${API_BASE}/api/scores?difficulty=${encodeURIComponent(diff)}&limit=${encodeURIComponent(limit)}`, {cache:"no-store"});
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      const items = j.items || [];
+
+      $("note").textContent = items.length ? `Načteno ${items.length} záznamů.` : "Zatím žádná data.";
+      $("tbody").innerHTML = items.map((it, idx) => `
+        <tr>
+          <td>${idx+1}</td>
+          <td><b>${escapeHtml(it.name ?? "")}</b></td>
+          <td><b>${it.score ?? ""}</b></td>
+          <td>${escapeHtml(it.difficulty ?? "")}</td>
+          <td>${escapeHtml(it.created_at ?? "")}</td>
+        </tr>
+      `).join("");
+
+      $("totalScores").textContent = String(items.length);
+      const max = items.reduce((m,x)=>Math.max(m, Number(x.score||0)), 0);
+      $("maxScore").textContent = max ? String(max) : "—";
+    }catch(e){
+      $("note").textContent = "Chyba: nepodařilo se načíst data. Zkontroluj server/DB.";
+      $("totalScores").textContent = "—";
+      $("maxScore").textContent = "—";
+    }
+  }
+
+  async function submitScore(ev){
+    ev.preventDefault();
+
+    const name = $("name").value.trim();
+    const difficulty = $("fdiff").value;
+    const score = Number($("score").value);
+
+    $("formMsg").className = "msg muted";
+    $("formMsg").textContent = "Odesílám…";
+
+    try{
+      const r = await fetch(API_BASE + "/api/scores", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({name, difficulty, score})
+      });
+
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+
+      $("formMsg").className = "msg msg--ok";
+      $("formMsg").textContent = "Skóre uloženo ✅";
+      $("diff").value = difficulty;
+      await loadScores();
+    }catch(e){
+      $("formMsg").className = "msg msg--bad";
+      $("formMsg").textContent = "Chyba: " + (e.message || e);
+    }
+  }
+
+  async function init(){
+    const ok = await apiHealth();
+    setServerStatus(ok);
+
+    $("reload").addEventListener("click", loadScores);
+    $("form").addEventListener("submit", submitScore);
+
+    // když server běží, načti hned
+    if(ok) loadScores();
+  }
+
+  init();
+</script>
+</body>
+</html>
